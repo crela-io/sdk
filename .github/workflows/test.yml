@@ -1,8 +1,10 @@
 # Jedes SDK besteht die gemeinsamen Testfälle shared/license.vectors.json, auf allen drei Systemen.
 name: test
 
+# Nicht je Versions-Tag: ein Tag zeigt auf einen Stand, den der Lauf auf main schon getestet hat.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
