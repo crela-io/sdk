@@ -1,0 +1,77 @@
+# Veröffentlicht io.crela:crela-license (packages/sdk-java) auf Maven Central über das Central
+# Portal. Maven Central kennt kein Trusted Publishing; deshalb liegen in diesem Repo die Secrets
+# MAVEN_CENTRAL_USERNAME und MAVEN_CENTRAL_PASSWORD (Portal-Token, nicht das Login) und
+# MAVEN_GPG_PRIVATE_KEY und MAVEN_GPG_PASSPHRASE (Signaturschlüssel, öffentlicher Teil auf
+# keyserver.ubuntu.com). Läuft am Tag packages/sdk-java/v<version> (setzt der Spiegel) und von
+# Hand; liegt die Version schon auf Maven Central, passiert nichts.
+name: publish-maven
+
+on:
+  push:
+    tags:
+      - 'packages/sdk-java/v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-maven
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.check.outputs.published }}
+    defaults:
+      run:
+        working-directory: packages/sdk-java
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version schon auf Maven Central?
+        id: check
+        run: |
+          VERSION=$(grep -m1 -A1 '<artifactId>crela-license</artifactId>' pom.xml | sed -n 's:.*<version>\(.*\)</version>.*:\1:p')
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "${GITHUB_REF_NAME##*/v}" != "$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME passt nicht zur Version $VERSION in pom.xml"
+            exit 1
+          fi
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/io/crela/crela-license/${VERSION}/crela-license-${VERSION}.pom")
+          if [ "$CODE" = "200" ]; then
+            echo "io.crela:crela-license ${VERSION} liegt schon auf Maven Central, nichts zu tun."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          elif [ "$CODE" = "404" ]; then
+            echo "io.crela:crela-license ${VERSION} wird veröffentlicht."
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Maven Central antwortet mit HTTP ${CODE}"
+            exit 1
+          fi
+
+  publish:
+    needs: check
+    if: needs.check.outputs.published == 'false'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/sdk-java
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          server-id: central
+          server-username: MAVEN_USERNAME
+          server-password: MAVEN_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+
+      - name: Testen, signieren und veröffentlichen
+        run: mvn -B -ntp -P release deploy
+        env:
+          MAVEN_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- netstandard2.0, damit Unity 2021 LTS (Mono und IL2CPP) und .NET Framework 4.6.1+ die Bibliothek laden. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <!-- C# 7.3: kompiliert unverändert auch als Quelltext im Unity-Paket (unity/Runtime). -->
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>Crela.License</RootNamespace>
+    <AssemblyName>Crela.License</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+
+    <PackageId>Crela.License</PackageId>
+    <Version>1.2.0</Version>
+    <Authors>Crela</Authors>
+    <Description>License verification SDK for Crela marketplace tools (.NET, Unity). Reads the JWT handed over by the Crela launcher from an environment variable or cache file and verifies it offline with Ed25519. No dependencies.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://crela.io/docs#sdk-marker</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/crela-io/sdk</RepositoryUrl>
+    <PackageTags>crela;license;drm;unity</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crela.License.Tests" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

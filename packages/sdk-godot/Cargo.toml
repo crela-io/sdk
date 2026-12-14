@@ -1,0 +1,21 @@
+[package]
+name = "crela-license-godot"
+version = "1.2.0"
+edition = "2021"
+description = "Crela licence check for Godot 4 games (GDExtension on top of the crela-license crate)."
+license = "MIT"
+repository = "https://github.com/crela-io/sdk"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# api-4-2: läuft mit Godot 4.2 und neuer (Entscheidung F4, E-0171).
+godot = { version = "0.5", features = ["api-4-2"] }
+crela-license = { path = "../sdk-rust" }
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3"
+serial_test = "3"

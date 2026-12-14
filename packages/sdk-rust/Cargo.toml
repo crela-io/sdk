@@ -1,0 +1,29 @@
+[package]
+name = "crela-license"
+version = "1.2.1"
+edition = "2021"
+description = "License verification SDK for Crela marketplace tools (Tauri / Rust). Reads JWT from launcher-injected env var or cache file, verifies offline via embedded Ed25519 public key."
+license = "MIT"
+homepage = "https://crela.io/docs#sdk-marker"
+repository = "https://github.com/crela-io/sdk"
+keywords = ["crela", "license", "drm", "tauri"]
+categories = ["api-bindings"]
+readme = "README.md"
+
+[dependencies]
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+base64 = "0.22"
+directories = "5"
+# Gleiche Quelle wie der Launcher (launcher/src-tauri Cargo.toml: machine-uid 0.5),
+# damit der lokal berechnete Fingerprint byte-genau zum fp-Claim im JWT passt.
+machine-uid = "0.5"
+thiserror = "1"
+
+[dev-dependencies]
+ed25519-dalek = { version = "2", default-features = false, features = ["std", "rand_core"] }
+rand = "0.8"
+tempfile = "3"
+serial_test = "3"

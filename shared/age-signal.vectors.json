@@ -1,0 +1,6 @@
+{
+  "_comment": "Altersignal nach Kaliforniens Digital Age Assurance Act (Civ. Code § 1798.501 (a)(2)): Name der Variable, die der Launcher jedem gestarteten Tool setzt, die vier Altersgruppen in gesetzlicher Reihenfolge und der Wert ohne Signal. Gelesen von den Tests in launcher/src-tauri/src/age_signal/mod.rs, packages/sdk-rust/src/lib.rs, packages/sdk-node/src/index.test.ts und Test/unit/age-signal-parity.test.ts.",
+  "env": "CRELA_AGE_SIGNAL",
+  "brackets": ["under-13", "13-15", "16-17", "18-plus"],
+  "none": "none"
+}

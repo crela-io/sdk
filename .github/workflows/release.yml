@@ -1,0 +1,111 @@
+# Fertige Bibliotheken für die C-Bibliothek und die Godot-Erweiterung, angehängt an das Release
+# des Tags (packages/sdk-c/v<version>, packages/sdk-godot/v<version>). Gebaut mit dem
+# Produktionsschlüssel von crela.io, der im Crate crela-license steht.
+name: release
+
+on:
+  push:
+    tags:
+      - 'packages/sdk-c/v*'
+      - 'packages/sdk-godot/v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: windows-latest, platform: windows-x64, targets: x86_64-pc-windows-msvc }
+          - { os: windows-latest, platform: windows-arm64, targets: aarch64-pc-windows-msvc }
+          - { os: ubuntu-latest, platform: linux-x64, targets: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-24.04-arm, platform: linux-arm64, targets: aarch64-unknown-linux-gnu }
+          - { os: macos-latest, platform: macos-universal, targets: 'x86_64-apple-darwin aarch64-apple-darwin' }
+    env:
+      SDK: ${{ startsWith(github.ref_name, 'packages/sdk-c/') && 'sdk-c' || 'sdk-godot' }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen
+        working-directory: packages/${{ env.SDK }}
+        run: |
+          for t in ${{ matrix.targets }}; do
+            rustup target add "$t"
+            cargo build --release --locked --target "$t"
+          done
+      - name: Bibliotheken einsammeln
+        run: |
+          set -euo pipefail
+          src="packages/$SDK/target"
+          out="stage/${{ matrix.platform }}"
+          mkdir -p "$out"
+          if [ "$SDK" = sdk-c ]; then
+            case "${{ matrix.platform }}" in
+              windows-*) cp "$src"/*/release/crela_license_c.lib "$src"/*/release/crela_license_c.dll "$src"/*/release/crela_license_c.dll.lib "$out/" ;;
+              linux-*) cp "$src"/*/release/libcrela_license_c.a "$src"/*/release/libcrela_license_c.so "$out/" ;;
+              macos-universal)
+                lipo -create -output "$out/libcrela_license_c.a" "$src"/x86_64-apple-darwin/release/libcrela_license_c.a "$src"/aarch64-apple-darwin/release/libcrela_license_c.a
+                lipo -create -output "$out/libcrela_license_c.dylib" "$src"/x86_64-apple-darwin/release/libcrela_license_c.dylib "$src"/aarch64-apple-darwin/release/libcrela_license_c.dylib ;;
+            esac
+          else
+            # Namen wie in addons/crela_license/crela_license.gdextension
+            case "${{ matrix.platform }}" in
+              windows-x64) cp "$src"/*/release/crela_license_godot.dll "$out/crela_license_godot.dll" ;;
+              windows-arm64) cp "$src"/*/release/crela_license_godot.dll "$out/crela_license_godot.arm64.dll" ;;
+              linux-x64) cp "$src"/*/release/libcrela_license_godot.so "$out/libcrela_license_godot.so" ;;
+              linux-arm64) cp "$src"/*/release/libcrela_license_godot.so "$out/libcrela_license_godot.arm64.so" ;;
+              macos-universal)
+                lipo -create -output "$out/libcrela_license_godot.dylib" "$src"/x86_64-apple-darwin/release/libcrela_license_godot.dylib "$src"/aarch64-apple-darwin/release/libcrela_license_godot.dylib ;;
+            esac
+          fi
+          ls -l "$out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: stage/${{ matrix.platform }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SDK: ${{ startsWith(github.ref_name, 'packages/sdk-c/') && 'sdk-c' || 'sdk-godot' }}
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: libs
+      - name: Archive packen und Release anlegen
+        run: |
+          set -euo pipefail
+          version="${TAG##*/v}"
+          pkg="packages/$SDK"
+          mkdir -p dist
+          if [ "$SDK" = sdk-c ]; then
+            for dir in libs/*/; do
+              platform="$(basename "$dir")"
+              name="crela-license-c-$version-$platform"
+              mkdir -p "pack/$name/lib"
+              cp -r "$pkg/include" "$pkg/cmake" "pack/$name/"
+              cp "$dir"* "pack/$name/lib/"
+              cp "$pkg/README.md" "$pkg/LICENSE" "pack/$name/"
+              (cd pack && zip -qr "../dist/$name.zip" "$name")
+            done
+          else
+            name="crela-license-godot-$version"
+            mkdir -p "pack/$name/addons/crela_license/bin"
+            cp "$pkg/addons/crela_license/crela_license.gdextension" "pack/$name/addons/crela_license/"
+            cp libs/*/* "pack/$name/addons/crela_license/bin/"
+            cp "$pkg/README.md" "$pkg/LICENSE" "pack/$name/addons/crela_license/"
+            (cd "pack/$name" && zip -qr "../../dist/$name.zip" addons)
+          fi
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+          gh release create "$TAG" dist/* --title "$TAG" --notes "Built from $GITHUB_SHA. Check the files against SHA256SUMS.txt."

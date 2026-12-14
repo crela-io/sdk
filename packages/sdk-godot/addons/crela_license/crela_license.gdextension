@@ -1,0 +1,13 @@
+[configuration]
+
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = 4.2
+reloadable = false
+
+[libraries]
+
+windows.x86_64 = "res://addons/crela_license/bin/crela_license_godot.dll"
+windows.arm64 = "res://addons/crela_license/bin/crela_license_godot.arm64.dll"
+linux.x86_64 = "res://addons/crela_license/bin/libcrela_license_godot.so"
+linux.arm64 = "res://addons/crela_license/bin/libcrela_license_godot.arm64.so"
+macos = "res://addons/crela_license/bin/libcrela_license_godot.dylib"

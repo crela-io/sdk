@@ -1,0 +1,14 @@
+{
+  "name": "io.crela.license",
+  "version": "1.2.0",
+  "displayName": "Crela License",
+  "description": "Licence check for games and tools sold on the Crela marketplace. Verifies the licence token handed over by the Crela launcher offline (Ed25519), no network call, no dependencies.",
+  "unity": "2021.3",
+  "license": "MIT",
+  "documentationUrl": "https://crela.io/developer-guidelines#sdk",
+  "author": {
+    "name": "Crela",
+    "url": "https://crela.io"
+  },
+  "keywords": ["crela", "license", "drm"]
+}

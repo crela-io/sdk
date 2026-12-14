@@ -1,0 +1,80 @@
+# Veröffentlicht crela-license (packages/sdk-python) auf PyPI über Trusted Publishing: PyPI
+# vertraut diesem Workflow per OIDC, gespeichert ist kein Schlüssel. Der Trusted Publisher auf
+# pypi.org nennt crela-io/sdk, genau diesen Dateiname und die Umgebung pypi, nicht umbenennen.
+# Läuft am Tag packages/sdk-python/v<version> (setzt der Spiegel) und von Hand; liegt die Version
+# schon auf PyPI, passiert nichts.
+name: publish-pypi
+
+on:
+  push:
+    tags:
+      - 'packages/sdk-python/v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.check.outputs.published }}
+    defaults:
+      run:
+        working-directory: packages/sdk-python
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version schon auf PyPI?
+        id: check
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "${GITHUB_REF_NAME##*/v}" != "$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME passt nicht zur Version $VERSION in pyproject.toml"
+            exit 1
+          fi
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/crela-license/${VERSION}/json")
+          if [ "$CODE" = "200" ]; then
+            echo "crela-license ${VERSION} liegt schon auf PyPI, nichts zu tun."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          elif [ "$CODE" = "404" ]; then
+            echo "crela-license ${VERSION} wird veröffentlicht."
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::PyPI antwortet mit HTTP ${CODE}"
+            exit 1
+          fi
+
+  publish:
+    needs: check
+    if: needs.check.outputs.published == 'false'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/sdk-python
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Testen
+        run: python -m unittest -v
+
+      - name: Bauen
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+
+      - name: Veröffentlichen
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: packages/sdk-python/dist

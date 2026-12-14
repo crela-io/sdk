@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crela-license"
+version = "1.2.0"
+description = "License verification SDK for Crela marketplace tools (Python, PyInstaller, Ren'Py). Reads JWT from launcher-injected env var or cache file, verifies offline via Ed25519. Pure Python, no dependencies."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["crela", "license", "drm", "marketplace", "pyinstaller", "renpy"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://crela.io/docs#sdk-marker"
+Documentation = "https://crela.io/developer-guidelines#sdk"
+Repository = "https://github.com/crela-io/sdk"
+
+[tool.hatch.build.targets.wheel]
+packages = ["crela_license"]
+
+[tool.hatch.build.targets.sdist]
+include = ["crela_license", "README.md", "LICENSE"]

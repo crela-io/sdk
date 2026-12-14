@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Beispiel und Selbsttest für Crela.License. Slug und öffentlicher Schlüssel kommen beim Bauen
+    herein, z. B.:
+      dotnet publish -c Release -p:CrelaToolSlug=my-tool -p:CrelaPubkeyHex=<64 hex>
+    Ohne CrelaPubkeyHex gilt der crela.io-Produktionsschlüssel.
+    -p:CrelaBadMarker=true baut absichtlich mit falschem Marker (Selbsttest Exit 0xC2).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <CrelaToolSlug Condition="'$(CrelaToolSlug)' == ''">crela-dotnet-sample</CrelaToolSlug>
+    <DefineConstants Condition="'$(CrelaBadMarker)' == 'true'">$(DefineConstants);CRELA_BAD_MARKER</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="CrelaToolSlug" Value="$(CrelaToolSlug)" />
+    <AssemblyMetadata Include="CrelaPubkeyHex" Value="$(CrelaPubkeyHex)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\Crela.License.csproj" />
+  </ItemGroup>
+
+</Project>

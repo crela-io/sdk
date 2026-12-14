@@ -1,0 +1,2 @@
+# Go-Werkzeuge (gofmt) erwarten LF, auch in einem Windows-Checkout.
+* text=auto eol=lf

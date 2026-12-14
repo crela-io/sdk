@@ -1,0 +1,55 @@
+{
+  "name": "@crela/license",
+  "version": "1.2.1",
+  "description": "License verification SDK for Crela marketplace tools (Node.js / Electron). Reads JWT from launcher-injected env var or cache file, verifies offline via Ed25519.",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "sbom.cdx.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "prepack": "node ../../scripts/package-sbom.mjs .",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "crela",
+    "license",
+    "drm",
+    "marketplace",
+    "electron"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://crela.io/docs#sdk-marker",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crela-io/sdk.git",
+    "directory": "packages/sdk-node"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.5.0",
+    "vitest": "^4.1.7"
+  },
+  "dependencies": {
+    "node-machine-id": "^1.1.12"
+  }
+}
