@@ -99,6 +99,12 @@ jobs:
         exclude:
           - os: macos-latest
             python: '3.9'
+          # setup-python hat 3.9 nur für Ubuntu 22.04 und 24.04, ubuntu-latest ist 26.04.
+          - os: ubuntu-latest
+            python: '3.9'
+        include:
+          - os: ubuntu-24.04
+            python: '3.9'
     defaults:
       run:
         working-directory: packages/sdk-python
